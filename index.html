@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- محتوى الموقع كله (الأسعار والكلام والصور) في ملف content.js — عدّل من هناك -->
 <html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
@@ -487,186 +488,7 @@ body.lb-open{overflow:hidden}
   <p class="lb-count" id="lb-count">1 / 1</p>
 </div>
 
-<script>
-/* ------------------------------------------------------------------
-   PART — site content
-   Edit this one file. Nothing else needs to change.
-
-   For each watch:
-     name    : model name shown under the picture and in the detail view
-     price   : his price line, kept as he writes it ("1,250 ج.م")
-     specs   : the four lines shown in the detail view
-     short   : the small line under the price on the card
-     images  : one or more photos inside assets/photos/. The first one is
-               the card photo; the rest appear as thumbnails in the
-               detail view. Add as many as you like:
-               images: ["watch-01.webp", "watch-01b.webp"]
-     fade    : true softens the photo edges into the burgundy card
-               (only needed for photos shot on a plain background)
-
-   site.logo : path to the brand logo for the hero, e.g. "assets/logo.png".
-               While it is empty the drawn watch dial shows instead.
-------------------------------------------------------------------- */
-
-window.PART = {
-  site: {
-    /* logo lockup: 1x, 2x, 3x. The browser picks the sharpest it needs. */
-    logo: "logo-1x.webp",
-    logo2x: "logo-2x.webp",
-    logo3x: "logo-3x.webp",
-    /* header video: one clip per shape, each with its own poster frame.
-       Set heroVideo to null to switch the video off entirely. */
-    heroVideo: {
-      wide:     { mp4: "hero-wide.mp4",     webm: "hero-wide.webm",     poster: "hero-wide-poster.webp" },
-      portrait: { mp4: "hero-portrait.mp4", webm: "hero-portrait.webm", poster: "hero-portrait-poster.webp" }
-    },
-    instagram: "https://instagram.com/part.watches",
-    whatsapp: "https://wa.me/201092102116",
-    whatsappMessage: "السلام عليكم PART، محتاج استفسار بخصوص الساعات المتاحة",
-    email: ""
-  },
-
-  watches: [
-    {
-      name: "PART Model 01",
-      price: "1,250 ج.م",
-      short: "Stainless steel • clear dial details • an everyday design",
-      description: "A balanced piece with quiet details and a metal bracelet that wears comfortably from morning to evening.",
-      specs: {
-        Strap: "Silver stainless steel with a comfortable clasp",
-        Dial: "Silver dial with applied details and a balanced bezel",
-        Movement: "Precise quartz",
-        "Water resistance": "Resistant to everyday splashes"
-      },
-      images: [
-        "watch-01.webp",
-        "watch-01b.webp",
-        "watch-01c.webp",
-        "watch-01d.webp",
-        "watch-01e.webp"
-      ]
-    },
-    {
-      name: "PART Model 02",
-      price: "1,300 ج.م",
-      short: "Dark dial • quiet gold accents • clear hands",
-      description: "An elegant contrast between a dark dial and light gold accents that brings the details out clearly.",
-      specs: {
-        Strap: "Solid metal with a secure clasp",
-        Dial: "Dark dial with clear markers and hands",
-        Movement: "Precise quartz",
-        "Water resistance": "Resistant to everyday splashes"
-      },
-      images: [
-        "watch-02.webp",
-        "watch-02b.webp",
-        "watch-02c.webp"
-      ]
-    },
-    {
-      name: "PART Model 03",
-      price: "1,350 ج.م",
-      short: "Modern and quiet • clear glass • steady presence",
-      description: "A modern design without complication, simple and legible, at home with casual and lightly formal looks.",
-      specs: {
-        Strap: "Comfortable everyday bracelet",
-        Dial: "Balanced details and clean glass",
-        Movement: "Precise quartz",
-        "Water resistance": "Resistant to everyday splashes"
-      },
-      images: [
-        "watch-03.webp",
-        "watch-03b.webp"
-      ]
-    },
-    {
-      name: "PART Model 04",
-      price: "1,400 ج.م",
-      short: "Classic and balanced • easy to read • made for occasions",
-      description: "A simple classic presence that adds a neat, elegant note to any look.",
-      specs: {
-        Strap: "Refined bracelet with an adjustable fit",
-        Dial: "Clear dial with a quiet finish",
-        Movement: "Precise quartz",
-        "Water resistance": "Resistant to everyday splashes"
-      },
-      images: [
-        "watch-04.webp",
-        "watch-04b.webp",
-        "watch-04c.webp"
-      ],
-      fade: true
-    },
-    {
-      name: "PART Model 05",
-      price: "1,450 ج.م",
-      short: "Fine details • balanced case • comfortable every day",
-      description: "A piece that pairs clean lines with a solid case for comfort through the day.",
-      specs: {
-        Strap: "Sturdy bracelet, comfortable on the wrist",
-        Dial: "Clear dial details and a balanced bezel",
-        Movement: "Precise quartz",
-        "Water resistance": "Resistant to everyday splashes"
-      },
-      images: [
-        "watch-05.webp",
-        "watch-05b.webp"
-      ]
-    },
-    {
-      name: "PART Model 06",
-      price: "1,500 ج.م",
-      short: "Elegant dark look • bold hands • clear presence",
-      description: "A considered balance of colour and detail that gives the watch an elegant look for evenings out.",
-      specs: {
-        Strap: "Refined bracelet with a comfortable clasp",
-        Dial: "Dark dial with comfortable contrast",
-        Movement: "Precise quartz",
-        "Water resistance": "Resistant to everyday splashes"
-      },
-      images: [
-        "watch-06.webp",
-        "watch-06b.webp",
-        "watch-06c.webp",
-        "watch-06d.webp"
-      ]
-    },
-    {
-      name: "PART Model 07",
-      price: "1,550 ج.م",
-      short: "Simple modern design • light on the wrist • practical",
-      description: "A good choice for anyone who prefers practical simplicity, with clear details that are easy to style.",
-      specs: {
-        Strap: "Practical bracelet with balanced weight",
-        Dial: "Clean dial with clear hands",
-        Movement: "Precise quartz",
-        "Water resistance": "Resistant to everyday splashes"
-      },
-      images: [
-        "watch-07.webp",
-        "watch-07b.webp",
-        "watch-07c.webp"
-      ]
-    },
-    {
-      name: "PART Model 08",
-      price: "1,600 ج.م",
-      short: "Quiet luxury • precise finish • a special choice",
-      description: "A distinctive piece from the PART selection, with balanced details that suit gifts and special occasions.",
-      specs: {
-        Strap: "Carefully finished bracelet, comfortable fit",
-        Dial: "Balanced details and an elegant bezel",
-        Movement: "Precise quartz",
-        "Water resistance": "Resistant to everyday splashes"
-      },
-      images: [
-        "watch-08.webp"
-      ]
-    }
-  ]
-};
-
-</script>
+<script src="content.js"></script>
 <script>
 (function () {
   "use strict";
@@ -895,6 +717,7 @@ window.PART = {
     var ph = current.photos;
     if (!ph.length) return;
     lbIndex = (i + ph.length) % ph.length;
+    lbImg.onerror = function () { lbImg.onerror = null; lbImg.src = ph[lbIndex]; };
     lbImg.src = fullOf(ph[lbIndex]);
     lbImg.alt = ((current.watch && current.watch.name) || "PART watch") + " photo " + (lbIndex + 1);
     if (lbCount) lbCount.textContent = (lbIndex + 1) + " / " + ph.length;
