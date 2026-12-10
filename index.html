@@ -208,11 +208,11 @@ h2{font-size:clamp(2.1rem,4.2vw,3.3rem);line-height:1.1;letter-spacing:.02em}
   background:linear-gradient(180deg,rgba(246,239,228,.07),rgba(246,239,228,.02));
 }
 .card-media{
-  position:relative;aspect-ratio:1;display:grid;place-items:center;margin-bottom:22px;overflow:hidden;
+  position:relative;aspect-ratio:4/5;display:grid;place-items:center;margin-bottom:22px;overflow:hidden;
   background:radial-gradient(circle at 50% 46%,rgba(201,162,75,.16),rgba(201,162,75,.03) 55%,transparent 72%);
 }
 .card-media svg{width:88%;height:88%;filter:drop-shadow(0 18px 26px rgba(0,0,0,.55))}
-.card-media img{width:100%;height:100%;object-fit:cover;object-position:center}
+.card-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center}
 .card-media::after{
   content:"";position:absolute;inset:0;pointer-events:none;
   box-shadow:inset 0 0 44px 8px rgba(20,4,9,.55);
@@ -326,8 +326,8 @@ h2{font-size:clamp(2.1rem,4.2vw,3.3rem);line-height:1.1;letter-spacing:.02em}
 }
 .watch-modal__close:hover{border-color:var(--gold);color:#fff}
 .wm-gallery{padding:34px;display:flex;flex-direction:column;gap:14px;border-right:1px solid var(--gold-line)}
-.wm-stage{position:relative;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 46%,rgba(201,162,75,.15),rgba(201,162,75,.03) 55%,transparent 72%)}
-.wm-stage img{width:100%;height:100%;object-fit:cover}
+.wm-stage{position:relative;aspect-ratio:4/5;max-height:72vh;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 46%,rgba(201,162,75,.15),rgba(201,162,75,.03) 55%,transparent 72%)}
+.wm-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .wm-stage img.fade{-webkit-mask-image:radial-gradient(circle at 50% 50%,#000 48%,rgba(0,0,0,.55) 74%,transparent 96%);mask-image:radial-gradient(circle at 50% 50%,#000 48%,rgba(0,0,0,.55) 74%,transparent 96%)}
 .wm-nav{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border:1px solid var(--gold-line);background:rgba(23,4,9,.72);color:var(--gold-light);cursor:pointer;font-size:15px}
 .wm-nav.prev{left:10px}
@@ -335,7 +335,7 @@ h2{font-size:clamp(2.1rem,4.2vw,3.3rem);line-height:1.1;letter-spacing:.02em}
 .wm-thumbs{display:flex;gap:10px;flex-wrap:wrap}
 .wm-thumbs button{width:62px;height:62px;padding:0;border:1px solid var(--gold-line);background:none;cursor:pointer;overflow:hidden}
 .wm-thumbs button.active{border-color:var(--gold)}
-.wm-thumbs img{width:100%;height:100%;object-fit:cover}
+.wm-thumbs img{width:100%;height:100%;object-fit:contain}
 .wm-body{padding:40px 40px 44px}
 .wm-num{font-size:10px;letter-spacing:.3em;color:rgba(201,162,75,.65);margin:0 0 14px}
 .wm-name{font-family:var(--serif);font-size:2rem;letter-spacing:.08em;color:var(--cream);margin:0 0 12px}
@@ -709,7 +709,7 @@ window.PART = {
   }
 
   function fullOf(name) { return String(name).replace(/\.webp$/i, "-full.webp"); }
-  function srcsetOf(name) { return ' srcset="' + name + ' 620w, ' + fullOf(name) + ' 1000w"'; }
+  function srcsetOf(name) { return ' srcset="' + name + ' 1x, ' + fullOf(name) + ' 2x"'; }
 
   function photosOf(w) {
     if (Array.isArray(w.images) && w.images.length) return w.images;
@@ -739,7 +739,7 @@ window.PART = {
       var num = (i + 1 < 10 ? "0" : "") + (i + 1);
       var media = photos.length
         ? '<img' + (w.fade ? ' class="fade"' : '') + ' src="' + photos[0] + '"' + srcsetOf(photos[0]) +
-          ' sizes="(max-width:640px) 86vw, (max-width:900px) 46vw, 300px" loading="lazy" decoding="async" width="1000" height="1000" alt="' + (w.name || "PART watch") + '">'
+          ' loading="lazy" decoding="async" alt="' + (w.name || "PART watch") + '">'
         : dialSVG("w" + i);
       html += '<article class="card reveal" data-index="' + i + '" tabindex="0" role="button" aria-label="' + (w.name || "Watch") + '">' +
         '<div class="card-media">' + media +
@@ -783,7 +783,7 @@ window.PART = {
     if (!stage) return;
     var src = current.photos[current.index];
     stage.innerHTML = '<img' + (w.fade && current.index === 0 ? ' class="fade"' : '') + ' src="' + src + '"' + srcsetOf(src) +
-      ' sizes="(max-width:900px) 92vw, 520px" decoding="async" width="1000" height="1000" alt="' + (w.name || "PART watch") + '">' +
+      ' decoding="async" alt="' + (w.name || "PART watch") + '">' +
       (current.photos.length > 1
         ? '<button class="wm-nav prev" id="wm-prev" aria-label="Previous photo">&larr;</button>' +
           '<button class="wm-nav next" id="wm-next" aria-label="Next photo">&rarr;</button>'
