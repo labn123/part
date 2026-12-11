@@ -151,7 +151,20 @@
     + ".pc-done p{font-size:13px;line-height:1.9;color:var(--muted);margin:0 0 8px}"
     + ".pc-done .pc-ar{direction:rtl;font-size:13.5px;color:var(--cream);margin-top:14px}"
     + ".pc-done .pc-btn{margin-top:22px;width:100%}"
-    + "@media(max-width:520px){.pc-drawer{width:100%}.pc-two{grid-template-columns:1fr}}";
+    + "@media(max-width:520px){.pc-drawer{width:100%}.pc-two{grid-template-columns:1fr}}"
+    + ".pc-head-cart{display:inline-flex;align-items:center;gap:8px;background:transparent;cursor:pointer;"
+    + "font-family:var(--sans);font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-light);"
+    + "border:1px solid var(--gold-dim);padding:9px 12px;margin-left:16px;transition:border-color .3s ease,color .3s ease}"
+    + ".pc-head-cart:hover{border-color:var(--gold);color:var(--gold)}"
+    + "@media(max-width:560px){.pc-head-cart{font-size:9px;letter-spacing:.16em;padding:8px 10px;margin-left:10px}}"
+    + ".pc-fab{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:160;display:none;"
+    + "align-items:center;gap:9px;background:linear-gradient(180deg,#2B0812,#1B0409);border:1px solid var(--gold-dim);"
+    + "box-shadow:0 16px 38px -18px #000;color:var(--gold-light);font-family:var(--sans);font-size:9.5px;"
+    + "letter-spacing:.2em;text-transform:uppercase;padding:11px 15px;cursor:pointer;"
+    + "transition:border-color .3s ease,color .3s ease}"
+    + ".pc-fab.on{display:inline-flex}"
+    + ".pc-fab:hover{border-color:var(--gold);color:var(--gold)}"
+    + ".pc-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}";
 
   var style = document.createElement("style");
   style.textContent = css;
@@ -229,17 +242,27 @@
   document.body.appendChild(checkout);
   document.body.appendChild(done);
 
-  /* ---------- header button ---------- */
-  var nav = document.querySelector(".site-header .nav");
+  /* ---------- header cart (never hidden, even when .nav is) ---------- */
+  var head = document.querySelector(".site-header .header-inner") || document.querySelector(".site-header");
   var cartBtn = null;
-  if (nav) {
+  if (head) {
     cartBtn = document.createElement("button");
     cartBtn.type = "button";
-    cartBtn.className = "pc-cart-btn";
+    cartBtn.className = "pc-head-cart";
+    cartBtn.setAttribute("aria-label", "Cart");
     cartBtn.innerHTML = 'Cart <span class="pc-count zero">0</span>';
-    nav.appendChild(cartBtn);
+    head.appendChild(cartBtn);
     cartBtn.addEventListener("click", function (e) { e.preventDefault(); openCart(); });
   }
+
+  /* ---------- floating "go to cart": one tap from every layer ---------- */
+  var fab = document.createElement("button");
+  fab.type = "button";
+  fab.className = "pc-fab";
+  fab.setAttribute("aria-label", "Go to cart");
+  fab.innerHTML = 'Go to cart <span class="pc-count zero">0</span>';
+  document.body.appendChild(fab);
+  fab.addEventListener("click", function (e) { e.preventDefault(); openCart(); });
 
   /* ---------- paint ---------- */
   var list = drawer.querySelector(".pc-list");
@@ -247,8 +270,11 @@
 
   function paint() {
     var n = count(), sub = subtotal();
-    var badge = cartBtn ? cartBtn.querySelector(".pc-count") : null;
-    if (badge) { badge.textContent = n; badge.className = "pc-count" + (n ? "" : " zero"); }
+    var badges = document.querySelectorAll(".pc-count");
+    for (var bi = 0; bi < badges.length; bi++) {
+      badges[bi].textContent = n;
+      badges[bi].className = "pc-count" + (n ? "" : " zero");
+    }
     drawer.querySelector(".pc-sub").textContent = money(sub);
     drawer.querySelector(".pc-tot").textContent = money(sub);
     var csub = checkout.querySelector(".pc-sum .pc-sub"), ctot = checkout.querySelector(".pc-sum .pc-tot"),
@@ -277,6 +303,11 @@
     list.style.display = cart.length ? "block" : "none";
     var go = drawer.querySelector(".pc-go");
     if (go) go.disabled = !cart.length;
+
+    var hh = hash();
+    var panelOpen = (hh === "cart" || hh === "checkout" || hh === "order");
+    fab.className = "pc-fab" + (panelOpen ? "" : " on");
+    fab.setAttribute("aria-hidden", panelOpen ? "true" : "false");
   }
 
   list.addEventListener("click", function (e) {
@@ -299,9 +330,11 @@
   function owns() { return !!(history.state && history.state.shop); }
   function push(state, h) {
     try { history.pushState(state, "", "#" + h); } catch (e) { location.hash = h; }
+    route();   /* pushState fires no hashchange, so repaint here */
   }
   function replace(state, h) {
     try { history.replaceState(state, "", h ? "#" + h : location.pathname + location.search); } catch (e) {}
+    route();
   }
 
   function showCart(on) {
@@ -320,11 +353,21 @@
     showCheckout(h === "checkout");
     showDone(h === "order");
     if (h !== "cart" && h !== "checkout" && h !== "order") document.body.style.overflow = "";
-    if (h === "cart") paint();
-    if (h === "checkout") {
-      if (!cart.length) { openCart(); return; }
-      paint();
+    if (h === "checkout" && !cart.length) { openCart(); return; }
+    paint();
+  }
+
+  function buyNow(i, q) {
+    addTo(i, q);
+    var m = document.getElementById("watch-modal");
+    var c = document.getElementById("wm-close");
+    if (m && m.classList.contains("open") && c) {
+      c.click();
+      setTimeout(function () { push({ shop: "checkout" }, "checkout"); paint(); }, 140);
+      return;
     }
+    push({ shop: "checkout" }, "checkout");
+    paint();
   }
 
   function openCart() {
@@ -479,9 +522,9 @@
       var i = parseInt(card.getAttribute("data-index"), 10);
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "pc-btn pc-add";
+      b.className = "pc-btn ghost pc-add";
       b.textContent = "Add to cart";
-      b.style.cssText = "margin-top:14px;padding:12px 20px;font-size:9px;letter-spacing:.24em";
+      b.style.cssText = "padding:12px 16px;font-size:9px;letter-spacing:.2em";
       b.setAttribute("data-i", i);
       b.addEventListener("click", function (e) {
         e.stopPropagation();
@@ -489,9 +532,24 @@
         addTo(parseInt(this.getAttribute("data-i"), 10), 1);
         flash(this, "Added \u2713");
       });
+      var buy = document.createElement("button");
+      buy.type = "button";
+      buy.className = "pc-btn solid pc-buy";
+      buy.textContent = "Buy it now";
+      buy.style.cssText = "padding:12px 16px;font-size:9px;letter-spacing:.2em";
+      buy.setAttribute("data-i", i);
+      buy.addEventListener("click", function (e) {
+        e.stopPropagation();
+        e.preventDefault();
+        buyNow(parseInt(this.getAttribute("data-i"), 10), 1);
+      });
+      var acts = document.createElement("div");
+      acts.className = "pc-acts";
+      acts.appendChild(b);
+      acts.appendChild(buy);
       var host = card.querySelector(".card-enquire");
-      if (host && host.parentNode) host.parentNode.insertBefore(b, host.nextSibling);
-      else card.appendChild(b);
+      if (host && host.parentNode) host.parentNode.insertBefore(acts, host.nextSibling);
+      else card.appendChild(acts);
     }
   }
 
@@ -512,10 +570,16 @@
       '<span class="pc-mq">1</span><button type="button" data-d="1" aria-label="One more">+</button></div>';
     var add = document.createElement("button");
     add.type = "button";
-    add.className = "pc-btn solid pc-madd";
+    add.className = "pc-btn ghost pc-madd";
     add.textContent = "Add to cart";
-    add.style.cssText = "padding:12px 26px;font-size:9.5px";
+    add.style.cssText = "padding:12px 22px;font-size:9.5px";
     wrap.appendChild(add);
+    var buy = document.createElement("button");
+    buy.type = "button";
+    buy.className = "pc-btn solid pc-mbuy";
+    buy.textContent = "Buy it now";
+    buy.style.cssText = "padding:12px 22px;font-size:9.5px";
+    wrap.appendChild(buy);
 
     var q = 1;
     wrap.querySelectorAll("[data-d]").forEach(function (b) {
@@ -528,12 +592,14 @@
       addTo(idx, q);
       flash(add, "Added \u2713");
     });
+    buy.addEventListener("click", function () { buyNow(idx, q); });
     acts.appendChild(wrap);
   }
 
   var mo = new MutationObserver(function () {
     var m = document.getElementById("watch-modal");
     if (m && m.classList.contains("open")) decorateModal();
+    paint();
   });
 
   function init() {
