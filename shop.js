@@ -164,7 +164,11 @@
     + "transition:border-color .3s ease,color .3s ease}"
     + ".pc-fab.on{display:inline-flex}"
     + ".pc-fab:hover{border-color:var(--gold);color:var(--gold)}"
-    + ".pc-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}";
+    + ".pc-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}"
+    + ".pc-hand{display:flex;flex-direction:column;gap:10px;margin-top:20px}"
+    + ".pc-hand .pc-btn{width:100%;margin:0}"
+    + ".pc-done strong{color:var(--cream);font-weight:400}"
+    + ".pc-done .pc-tick.pc-tick-hand{font-size:22px}";
 
   var style = document.createElement("style");
   style.textContent = css;
@@ -228,13 +232,18 @@
   done.hidden = true;
   done.innerHTML =
     '<div class="pc-sheet"><div class="pc-done">' +
-      '<div class="pc-tick">&#10003;</div>' +
-      '<h2>Order sent</h2>' +
+      '<div class="pc-tick pc-tick-hand">&#8594;</div>' +
+      '<h2>One more tap</h2>' +
       '<p class="pc-ord"></p>' +
-      '<p>Your order is with PART on WhatsApp now. He will confirm it with you there, and shipping is agreed on WhatsApp.</p>' +
-      '<p>Payment is cash on delivery.</p>' +
-      '<p class="pc-ar">\u062A\u0645 \u0625\u0631\u0633\u0627\u0644 \u0637\u0644\u0628\u0643 \u0639\u0644\u0649 \u0648\u0627\u062A\u0633\u0627\u0628\u060C \u0648\u0647\u0646\u0623\u0643\u062F\u0647 \u0645\u0639\u0627\u0643 \u0647\u0646\u0627\u0643.</p>' +
-      '<button class="pc-btn" type="button" data-pc="shop">Continue shopping</button>' +
+      '<p><strong>Your order is not sent yet.</strong> It is ready in a WhatsApp chat with PART. Open it and tap <strong>Send</strong> there, and he will have it.</p>' +
+      '<p>If WhatsApp did not open, or you closed it, use the button below.</p>' +
+      '<p class="pc-ar">\u0637\u0644\u0628\u0643 \u062C\u0627\u0647\u0632 \u0641\u064A \u0648\u0627\u062A\u0633\u0627\u0628 \u0628\u0633 \u0644\u0633\u0647 \u0645\u0627 \u0627\u062A\u0628\u0639\u062A\u0634. \u0627\u0636\u063A\u0637 \u0625\u0631\u0633\u0627\u0644 (Send) \u062C\u0648\u0647 \u0627\u0644\u0645\u062D\u0627\u062F\u062B\u0629 \u0639\u0634\u0627\u0646 \u064A\u0648\u0635\u0644\u0647.</p>' +
+      '<div class="pc-hand">' +
+        '<button class="pc-btn solid" type="button" data-pc="retry">Open WhatsApp again</button>' +
+        '<button class="pc-btn ghost" type="button" data-pc="checkout">Back to checkout</button>' +
+      '</div>' +
+      '<button class="pc-btn ghost" type="button" data-pc="clear" style="width:100%;margin-top:10px">Clear cart and finish</button>' +
+      '<p class="pc-note">Your cart and your details stay here until you clear them. Payment is cash on delivery.</p>' +
     '</div></div>';
 
   document.body.appendChild(scrim);
@@ -357,6 +366,18 @@
     paint();
   }
 
+  var lastOrder = null;
+
+  function openWhatsApp(url) {
+    var a = document.createElement("a");
+    a.href = url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 0);
+  }
+
   function buyNow(i, q) {
     addTo(i, q);
     var m = document.getElementById("watch-modal");
@@ -403,8 +424,26 @@
     if (e.target.getAttribute && e.target.getAttribute("data-pc") === "back") closeCheckout();
   });
   done.addEventListener("click", function (e) {
-    if (e.target.getAttribute && e.target.getAttribute("data-pc") === "shop") {
-      if (owns()) history.back(); else replace(null, "");
+    var act = e.target.getAttribute && e.target.getAttribute("data-pc");
+    if (!act) return;
+    if (act === "retry") {
+      if (lastOrder) openWhatsApp(lastOrder.url);
+      return;
+    }
+    if (act === "checkout") {
+      if (history.state && history.state.shop === "order") history.back();
+      else push({ shop: "checkout" }, "checkout");
+      return;
+    }
+    if (act === "clear") {
+      cart = [];
+      save();
+      paint();
+      form.reset();
+      clearErrors();
+      lastOrder = null;
+      done.querySelector(".pc-ord").textContent = "";
+      replace(null, "");
     }
   });
   function closeCheckout() {
@@ -484,22 +523,14 @@
       + "\u0627\u0644\u0639\u0646\u0648\u0627\u0646: " + v("street")
       + (v("note") ? "\n\u0645\u0644\u0627\u062D\u0638\u0627\u062A: " + v("note") : "");
 
-    var a = document.createElement("a");
-    a.href = WA_BASE + "?text=" + encodeURIComponent(msg);
-    a.target = "_blank";
-    a.rel = "noopener";
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 0);
+    var url = WA_BASE + "?text=" + encodeURIComponent(msg);
+    lastOrder = { ord: ord, url: url };
 
-    cart = [];
-    save();
-    paint();
-    form.reset();
-    clearErrors();
+    /* nothing is cleared here: the cart and what they typed stay until they
+       say the order is done, because the WhatsApp draft may never be sent */
+    openWhatsApp(url);
     done.querySelector(".pc-ord").textContent = "Order " + ord;
-    replace({ shop: "order" }, "order");
-    showDone(true);
+    push({ shop: "order" }, "order");
     showCheckout(false);
     showCart(false);
     window.scrollTo(0, 0);
