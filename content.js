@@ -37,7 +37,7 @@ window.PART = {
       name: "PART Model 01",
 
       // السعر — غيّر الرقم بس وسيب "ج.م" / price — change the number only
-      price: "1,250 ج.م",
+      price: "460 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Stainless steel • clear dial details • an everyday design",
@@ -71,7 +71,7 @@ window.PART = {
       name: "PART Model 02",
 
       // السعر — غيّر الرقم بس وسيب "ج.م" / price — change the number only
-      price: "1,300 ج.م",
+      price: "750 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Dark dial • quiet gold accents • clear hands",
@@ -101,7 +101,7 @@ window.PART = {
       name: "PART Model 03",
 
       // السعر — غيّر الرقم بس / price — change the number only
-      price: "1,350 ج.م",
+      price: "560 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Modern and quiet • clear glass • steady presence",
@@ -130,7 +130,7 @@ window.PART = {
       name: "PART Model 04",
 
       // السعر — غيّر الرقم بس / price — change the number only
-      price: "1,400 ج.م",
+      price: "250 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Classic and balanced • easy to read • made for occasions",
@@ -164,7 +164,7 @@ window.PART = {
       name: "PART Model 05",
 
       // السعر — غيّر الرقم بس / price — change the number only
-      price: "1,450 ج.م",
+      price: "300 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Fine details • balanced case • comfortable every day",
@@ -193,7 +193,7 @@ window.PART = {
       name: "PART Model 06",
 
       // السعر — غيّر الرقم بس / price — change the number only
-      price: "1,500 ج.م",
+      price: "560 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Elegant dark look • bold hands • clear presence",
@@ -224,7 +224,7 @@ window.PART = {
       name: "PART Model 07",
 
       // السعر — غيّر الرقم بس / price — change the number only
-      price: "1,550 ج.م",
+      price: "420 ج.م",
 
       // سطر صغير تحت السعر / one short line under the price
       short: "Simple modern design • light on the wrist • practical",
